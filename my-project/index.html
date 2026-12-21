@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+        }
+        h1 { margin-bottom: 20px; font-weight: 300; }
+        p { margin-bottom: 30px; opacity: 0.8; }
+
+        /* The Button to Submit the Tracking Info */
+        button {
+            background-color: #fff;
+            color: #764ba2;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Welcome to the Landing Page</h1>
+        <p>Your friend asked you to check out this website.</p>
+
+        <!-- We don't need this input to be visible, but it holds the URL -->
+        <input type="hidden" id="destinationLink" value="">
+
+        <!-- This button triggers the tracking -->
+        <button id="enterBtn">I'm entering the site 👇</button>
+    </div>
+
+    <script>
+        // 1. Get the destination URL from the URL bar
+        // Example: http://localhost:3000/?dest=google.com
+        const dest = new URLSearchParams(window.location.search).get('dest');
+        document.getElementById('destinationLink').value = dest;
+
+        // 2. The Button Logic
+        const btn = document.getElementById('enterBtn');
+
+        btn.addEventListener('click', () => {
+            const finalUrl = document.getElementById('destinationLink').value;
+
+            // Send the visitor data to the server
+            fetch('/api/track', {
+                method: 'POST',
+                body: JSON.stringify({
+                    userAgent: navigator.userAgent,
+                    ip: navigator.connection ? navigator.connection.type : 'wifi', // Simple IP check
+                    location: navigator.language, // Language (en-US, etc)
+                    screenWidth: window.screen.width,
+                    screenHeight: window.screen.height,
+                    colorDepth: window.screen.colorDepth
+                }),
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => {
+                console.log("Visitor logged!");
+
+                // Finally, redirect the user to the real website
+                window.location.href = finalUrl;
+            });
+        });
+    </script>
+</body>
+</html>
